@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milega: government help and the papers it takes</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg">
+<meta name="claude:search" content="An independent plain-language guide to Indian government schemes. A person picks what is happening in their life, ticks the papers they have, and sees which schemes they may apply for and how to get the missing papers. Also known as a scheme finder or yojana guide.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600;700;800&family=Mukta:wght@400;500;700&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#F4F2FF;--body:#D6D3E8;--soft:#A19DBB;--ground:#000000;--card:#111016;--line:#2B2838;
+  --violet:#B7A2FF;--fill:#6D45E0;--violet-wash:#1E1933;--green:#6FDDA9;--green-wash:#0E2A20;--gold:#FFC04D;--gold-wash:#2A2110;--amber:#FFC96B;--red:#FF9C94;--red-wash:#32161A;
+  --r:14px;--r-lg:22px;--lift:inset 0 1px 0 #FFFFFF0A;--ease:cubic-bezier(.22,.8,.3,1)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--ground)}
+body{color:var(--body);font:18px/1.6 'Mukta',system-ui,sans-serif;padding-bottom:100px}
+body.big{font-size:21px}
+h1,h2,h3{font-family:'Anek Latin','Mukta',system-ui,sans-serif;color:var(--ink);line-height:1.18;text-wrap:balance}
+h2{font-size:1.75rem;font-weight:700}
+button,input{font:inherit;color:inherit}
+button,summary,label.paper,label.keep{cursor:pointer}
+a{color:var(--violet)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+.hint{color:var(--soft);margin:4px 0 24px}
+ 
+/* opening screen */
+header{color:#fff;padding:18px 0 56px;background:radial-gradient(75% 85% at 85% 0%,#6D3BF5A6 0%,transparent 62%),radial-gradient(55% 60% at 0% 48%,#1266D6B3 0%,transparent 72%),#000}
+header .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .name{font:800 1.4rem 'Anek Latin',sans-serif}
+header nav{display:flex;align-items:center;gap:22px}
+header nav a{color:#fff;text-decoration:none}
+header nav button{background:#ffffff14;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:6px 18px;min-height:40px}
+header h1{color:#fff;font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:700;max-width:16em;margin:60px 0 16px}
+header .lead{max-width:33em;font-size:1.12em;color:#E4E2FA}
+header .go{display:inline-block;margin-top:28px;background:var(--gold);color:#241800;font-weight:700;text-decoration:none;border-radius:99px;padding:13px 32px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+header .go:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0004}
+header .how{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;border-top:1px solid #ffffff2E;padding-top:22px}
+header .how li{counter-increment:s;line-height:1.45;color:#D5D3F3;font-size:.95em}
+header .how b{display:block;color:#fff;font-size:1.08em}
+header .how b::before{content:counter(s) ". "}
+header .warn{margin-top:26px;font-size:.88em;color:#C9C6EE}
+header .stale{margin-top:12px;background:var(--gold);color:#3A2800;border-radius:var(--r);padding:8px 14px;font-weight:700}
+ 
+/* step bar */
+.trail{position:sticky;top:0;z-index:15;display:flex;justify-content:center;gap:6px;padding:10px 8px;background:#000000F2;border-bottom:1px solid var(--line)}
+.trail a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.92em;padding:6px 16px;border-radius:99px;white-space:nowrap;transition:background .2s}
+.trail a:hover{background:var(--violet-wash)}
+body:has(#s2[hidden]) .trail a:nth-child(n+2){color:#75718C;pointer-events:none}
+section{padding:52px 0 0;scroll-margin-top:60px}
+ 
+/* situations: folders, the one motif */
+.lives{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 16px;padding-top:10px}
+.life{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:0 var(--r) var(--r) var(--r);padding:18px 20px 20px;box-shadow:var(--lift);transition:transform .3s var(--ease),border-color .2s,background .2s}
+.life::before{content:'';position:absolute;left:-1px;bottom:100%;width:92px;height:11px;border-radius:10px 12px 0 0;background:#3A3356;transition:background .2s}
+.life:hover{transform:translateY(-3px);border-color:var(--violet)}
+.life:hover::before,.life[aria-pressed=true]::before{background:var(--violet)}
+.life b{display:block;color:var(--ink);font-size:1.1em;line-height:1.35;margin-bottom:3px}
+.life span{display:block;color:var(--soft);font-size:.9em;line-height:1.45}
+.life[aria-pressed=true]{background:linear-gradient(135deg,#6D45E0,#2457C5);border-color:#8B6CF0}
+.life[aria-pressed=true] b,.life[aria-pressed=true] span{color:#fff}
+ 
+/* about you and papers */
+#s2>.wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--lift);padding:30px;max-width:896px}
+.ask{display:flex;gap:22px 40px;flex-wrap:wrap;margin-bottom:38px}
+.ask b{display:block;color:var(--ink);font-weight:500;margin-bottom:8px}
+.pill{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:7px 20px;min-height:46px;margin:0 6px 6px 0;transition:background .2s,border-color .2s}
+.pill:hover{border-color:var(--violet)}
+.pill[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+.ask input{width:9em;min-height:46px;border:1.5px solid var(--line);border-radius:var(--r);padding:6px 14px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.paper{display:flex;gap:13px;align-items:flex-start;border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;line-height:1.4;transition:background .2s,border-color .2s}
+.paper:hover{border-color:var(--violet)}
+.paper input{width:1.35em;height:1.35em;flex:none;accent-color:var(--green)}
+.paper small{display:block;color:var(--soft);font-size:.83em}
+.paper.have{background:var(--green-wash);border-color:var(--green)}
+.see{display:inline-block;margin-top:24px;background:linear-gradient(135deg,#7A45E8,#2F62D8);color:#fff;font-weight:700;text-decoration:none;border-radius:99px;padding:12px 30px}
+.keep{display:flex;gap:10px;align-items:center;margin-top:20px;color:var(--soft);font-size:.9em}
+.keep input{width:1.2em;height:1.2em}
+ 
+/* results */
+#results{display:grid;gap:18px}
+.tally{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tally a{background:var(--green-wash);color:var(--green);border-radius:99px;padding:6px 18px;font-weight:700;text-decoration:none}
+.tally a.m{background:var(--gold-wash);color:var(--amber)}
+.reset{background:none;border:0;color:var(--violet);text-decoration:underline;margin-left:auto;min-height:40px}
+.first{background:var(--gold-wash);border:1px solid #5A4618;border-radius:var(--r-lg);padding:20px 26px;color:#FFE3AC}
+.first b{font-size:1.15em}
+.share a{display:inline-block}
+.group{font-size:1.3rem;margin-top:18px}
+.file{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--lift);padding:26px 28px}
+.file .tab{display:inline-flex;align-items:center;gap:8px;font-size:.9em;font-weight:700;color:var(--green)}
+.file .tab::before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor}
+.file.m .tab{color:var(--amber)}
+.file h3{font-size:1.45rem;margin:8px 0 2px}
+.file .official{color:var(--soft);font-size:.9em}
+.file .get{font-size:1.15em;font-weight:500;color:var(--ink);margin:14px 0}
+.file p{margin-bottom:10px}
+.gap{font-size:.9em;background:var(--gold-wash);color:#FFD990;border-radius:var(--r);padding:8px 14px}
+.docs{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.docs li{border-radius:99px;padding:4px 14px;font-size:.9em;background:var(--green-wash);color:var(--green)}
+.docs li::before{content:'✓ '}
+.docs li.no{background:var(--red-wash);color:var(--red)}
+.docs li.no::before{content:'✗ '}
+#results details{border:1px solid var(--line);border-radius:var(--r);padding:12px 18px;margin:12px 0;background:var(--card)}
+#results summary{font-weight:700;color:var(--violet)}
+input[type=number],input#q,#ask input{background:#000;color:var(--ink)}
+.lives .life b{color:var(--ink)}
+.steps{list-style:none}
+.steps li{padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px}
+.btn,.share a{min-height:46px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--fill);background:var(--fill);color:#fff;border-radius:99px;padding:8px 24px;font-weight:700;text-decoration:none;transition:filter .2s,background .2s}
+.btn:hover{filter:brightness(1.1)}
+.btn.line,.share a{background:var(--card);color:var(--violet)}
+.btn.line:hover,.share a:hover{background:var(--violet-wash)}
+.acts>a{margin-left:auto;font-weight:500;padding:8px 4px}
+.src{font-size:.83em;color:var(--soft);margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.src a{margin-right:12px}
+ 
+footer{margin-top:60px;padding:30px 0 20px;border-top:1px solid var(--line);color:var(--soft);font-size:.9em}
+footer p{max-width:44em;margin-bottom:10px}
+ 
+/* help chat */
+#open{position:fixed;right:20px;bottom:20px;z-index:20;background:linear-gradient(135deg,#7A45E8,#2F62D8);color:#fff;border:0;border-radius:99px;padding:16px 32px;font-size:1.12rem;font-weight:700;box-shadow:0 10px 30px #000C;transition:transform .25s var(--ease)}
+#open:hover{transform:translateY(-2px)}
+#chat{position:fixed;right:20px;bottom:20px;z-index:30;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100vh - 32px));height:min(620px,calc(100dvh - 32px));background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 60px #000E;display:flex;flex-direction:column;overflow:hidden;animation:up .25s var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.chead{background:linear-gradient(120deg,#3B2390,#163F85);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.chead button{background:none;border:0;color:#fff;font-size:1.7rem;line-height:1;width:40px;height:40px}
+#log{flex:1;overflow-y:auto;padding:18px;font-size:.95em;overscroll-behavior:contain}
+.msg{margin:0 0 12px;padding:11px 16px;border-radius:18px 18px 18px 4px;background:var(--violet-wash);white-space:pre-line;overflow-wrap:anywhere}
+.msg.me{background:var(--fill);color:#fff;margin-left:44px;border-radius:18px 18px 4px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{background:var(--card);border:1.5px solid var(--line);color:var(--violet);border-radius:99px;padding:7px 14px;text-align:left}
+.chips button:hover{border-color:var(--violet)}
+#ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#q{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:99px;padding:8px 16px}
+#ask .btn{padding:6px 18px}
+#mic.on{background:var(--red);color:#fff;border-color:var(--red)}
+ 
+@media (max-width:640px){
+  header h1{margin-top:36px}
+  header nav a{display:none}
+  header .how{grid-template-columns:1fr;gap:14px;margin-top:34px}
+  .trail a{font-size:.8em;padding:6px 9px}
+  #s2>.wrap{margin:0 10px;padding:22px 16px}
+  .file{padding:22px 18px}
+  .acts>*{width:100%;justify-content:center;text-align:center}
+  .acts>a{margin:0}
+  #open{right:14px;bottom:14px;padding:11px 22px;font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+ 
+/* top bar and one screen at a time */
+.trail{justify-content:space-between;align-items:center;padding:10px 14px}
+.trail div{display:flex;gap:4px}
+.trail button{background:none;border:0;color:var(--soft);border-radius:99px;padding:6px 12px;min-height:40px;font-size:.92em;white-space:nowrap}
+.trail button b{margin-right:6px}
+.trail button[aria-current=step]{background:var(--violet-wash);color:var(--ink)}
+.trail button:disabled{opacity:.45;cursor:default}
+.trail .name{font:800 1.3rem 'Anek Latin',sans-serif;color:var(--ink);min-width:6em}
+.trail #back,.trail #bigger{border:1px solid var(--line);color:var(--ink)}
+.trail #back{margin-right:auto}
+.trail #back+div{margin-right:auto}
+header{padding-top:8px}
+header h1{margin-top:48px}
+header .who{display:inline-block;margin-left:18px;color:#fff}
+body[data-step="2"] header,body[data-step="3"] header,body[data-step="2"] #s1,body[data-step="3"] #s1,body[data-step="2"] #about,body[data-step="3"] #about,body[data-step="1"] #s2,body[data-step="1"] #s3,body[data-step="2"] #s3,body[data-step="3"] #s2,body[data-step="2"] footer{display:none}
+section{padding-top:36px}
+#about p{max-width:38em;margin-top:12px}
+button.see{border:0;cursor:pointer}
+/* yes or no */
+.quiz{margin:6px 0 16px;border-top:1px solid var(--line)}
+.quiz h4{color:var(--ink);font-size:1.05em;margin-top:14px}
+.q{padding:10px 0}
+.q>p{margin-bottom:8px}
+.yn .pill{min-height:40px;padding:4px 18px}
+.tip{font-size:.9em;background:var(--violet-wash);border-radius:var(--r);padding:8px 14px;margin-top:4px}
+.tip.no{background:var(--red-wash);color:var(--red)}
+.file.x .tab{color:var(--soft)}
+.file.x h3,.file.x .get{color:var(--soft)}
+#results details.getit{margin:8px 0;border-color:var(--red-wash)}
+.getit summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.getit summary span{color:var(--ink);font-weight:500}
+.getit summary em{font-style:normal;text-decoration:underline}
+.getit p{margin:8px 0 0}
+.must{background:var(--gold-wash);color:#FFD990;border-radius:var(--r);padding:8px 14px}
+.first small{display:block;opacity:.85}
+.first h3{font-size:1.6rem;color:#FFE3AC;margin:4px 0 8px}
+.first ul{margin:12px 0 0 1.1em;font-size:.92em}
+#slip{display:none}
+@media (max-width:640px){
+  header h1{margin-top:28px}
+  .trail{padding:8px 8px;gap:4px}
+  .trail button{padding:6px 9px}
+  .trail div button b{margin:0}
+  .trail div button span{display:none}
+  .trail div button[aria-current=step] span{display:inline;margin-left:6px}
+  .trail .name{min-width:0;font-size:1.15rem}
+  header button.turned{margin:12px 0 0;display:block}
+  header .who{margin:14px 0 0;display:block;width:max-content}
+  .trail #bigger{font-size:.8em}
+}
+@media print{
+  :root{color-scheme:light}
+  html,body{background:#fff!important;color:#000;padding:0;font-size:12pt}
+  body>*:not(#slip){display:none!important}
+  #slip{display:block;padding:0 8mm}
+  #slip h1,#slip h2{color:#000}
+  #slip h1{font-size:20pt}#slip h2{font-size:13pt;margin-top:12pt}
+  #slip ul{list-style:none}#slip ol{margin-left:14pt}
+}
+ 
+/* turned away */
+button.turned{background:none;border:1.5px solid #ffffff66;color:#fff;border-radius:99px;padding:11px 24px;font-weight:700;margin:12px 0 0 10px;cursor:pointer}
+button.turned:hover{background:#ffffff14}
+button.turned.solo{display:block;margin:22px 0 0;border-color:var(--line)}
+header .who{margin-left:14px}
+body:not([data-step="4"]) #s4{display:none}
+body[data-step="4"] header,body[data-step="4"] #s1,body[data-step="4"] #s2,body[data-step="4"] #s3,body[data-step="4"] #about{display:none}
+.stuck{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;padding:0 20px}
+.stuck summary{padding:16px 0;color:var(--ink);font-weight:700;font-size:1.1em;cursor:pointer}
+.stuck ol{margin:0 0 12px 1.2em}
+.stuck li{margin-bottom:8px}
+.stuck .tag{font-weight:500;font-size:.75em;color:var(--violet);margin-left:8px;white-space:nowrap}
+.letter{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0}
+.letter label{font-size:.9em}
+.letter input{display:block;width:100%;background:#000;color:var(--ink);border:1.5px solid var(--line);border-radius:var(--r);padding:9px 12px}
+#slip .lt{white-space:pre-line}
+.trail .name{display:inline-flex;align-items:center;gap:10px;font:400 1.9rem/1 'Rozha One',serif;color:#fff}
+.trail .name::before{content:'';width:34px;height:34px;background:url(icon.svg) center/contain no-repeat}
+@media (max-width:640px){
+  .trail .name{font-size:1.35rem;gap:6px;flex:none}
+  .trail .name::before{width:24px;height:24px;flex:none}
+  body[data-step="1"] .trail div button[aria-current=step] span{display:none}
+}
+@media (max-width:360px){.trail .name{font-size:1.15rem}.trail .name::before{display:none}.trail button{padding:6px}}
+</style>
+</head>
+<body>
+ 
+<nav class="trail" aria-label="Steps">
+  <span id="brand" class="name">Milega</span><button id="back" hidden>Back</button>
+  <div><button data-step-to="1"><b>1</b><span>What happened</span></button><button data-step-to="2"><b>2</b><span>Your papers</span></button><button data-step-to="3"><b>3</b><span>Your list</span></button></div>
+  <button id="bigger" aria-pressed="false">Bigger text</button>
+</nav>
+ 
+<header>
+  <div class="wrap">
+    <h1>Find government schemes you can apply for, and the papers they need.</h1>
+    <p class="lead">A free guide for people in India, for anyone who has been sent home from an office because a document was missing.</p>
+    <a class="go" href="#s1">Start here</a> <button class="turned" data-step-to="4">I got turned away</button> <a class="who" href="#about">Who made this</a>
+    <ol class="how">
+      <li><b>Say what happened</b>A death, a damaged crop, a new baby and more</li>
+      <li><b>Tick your papers</b>Aadhaar, ration card, bank account and so on</li>
+      <li><b>Get your list</b>What to try, what to carry and where to go</li>
+    </ol>
+    <p class="warn">Not a government website, and you can't apply through it. No sign-up. Your ticks and typed questions stay on this device.</p>
+    <p id="stale" class="stale" hidden></p>
+  </div>
+</header>
+ 
+ 
+ 
+<section id="s1">
+  <div class="wrap">
+    <h2>What's happened?</h2>
+    <p class="hint">Pick the closest one. You can change it any time.</p>
+    <div class="lives" id="lives"></div>
+  </div>
+</section>
+ 
+<section id="s4">
+  <div class="wrap">
+    <h2>What did they tell you?</h2>
+    <p class="hint">Tap the closest one. We'll tell you what to do next.</p>
+    <div id="stuck"></div>
+  </div>
+</section>
+ 
+<section id="about">
+  <div class="wrap">
+    <h2>Who made this</h2>
+    <p>I'm Avantika. I studied economics, and I've worked on AI governance and digital privacy. I care about whether a policy actually reaches the person standing at the counter.</p>
+    <p>Milega started when a friend asked me for something that could tell a person which papers they need. So I built a guide around one question: what happened to you? The rules are checked against official pages, and where I couldn't confirm a paper list, the card says so.</p>
+  </div>
+</section>
+ 
+<section id="s2" hidden>
+  <div class="wrap">
+    <h2>A little about you</h2>
+    <p class="hint">Skip anything you'd rather not say. We'll simply show more.</p>
+    <div class="ask">
+      <div><b>Where do you live?</b><span id="area"></span></div>
+      <div><b>You are</b><span id="gender"></span></div>
+      <label><b>Your age</b><input id="age" type="number" inputmode="numeric" min="0" max="120" placeholder="Years"></label>
+    </div>
+    <h2>Which papers do you have?</h2>
+    <p class="hint">Tick what's in your folder today.</p>
+    <div class="tray" id="tray"></div>
+    <button class="see" data-step-to="3">See my list</button>
+    <label class="keep"><input type="checkbox" id="remember"> Remember my ticks on this phone. Leave it off on a shared phone.</label>
+  </div>
+</section>
+ 
+<section id="s3" hidden>
+  <div class="wrap">
+    <h2>Your folder</h2>
+    <p class="hint">"May" means may. The office decides, and many states add their own money or rules.</p>
+    <div id="results" aria-live="polite"></div>
+    <button class="turned solo" data-step-to="4">Already went and got turned away?</button>
+  </div>
+</section>
+ 
+<footer>
+  <div class="wrap">
+    <p>Covers a small set of central government schemes, not all of them, and no state-only schemes yet. Each scheme links the official pages it was checked against on <span id="checked"></span>. Where we could not confirm something there, we say so.</p>
+    <p>Applying to these schemes should not need an agent. Never share an OTP or PIN with someone who says they'll get you a benefit.</p>
+    <p>For the full list of schemes, use the government's own <a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myScheme portal</a>. Made by Avantika, with AI assistance.</p>
+  </div>
+</footer>
+<div id="slip"></div>
+ 
+<button id="open" aria-controls="chat">Ask for help</button>
+<div id="chat" role="dialog" aria-label="Ask a question" hidden>
+  <div class="chead"><b>Ask <span class="appname">Milega</span></b><button id="close" aria-label="Close">&times;</button></div>
+  <div id="log" aria-live="polite"></div>
+  <form id="ask"><input id="q" aria-label="Your question" placeholder="Type your question" autocomplete="off"><button type="button" class="btn line" id="mic" hidden>Speak</button><button class="btn">Ask</button></form>
+</div>
+<script src="data.js"></script>
+<script src="turned.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+ 
