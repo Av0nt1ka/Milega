@@ -1,4 +1,4 @@
-# Kaagaz
+# Milega
 
 A plain-language guide to some central government schemes: what happened, which papers you have, what you can try for, and how to get what is missing. Not a government website.
 
